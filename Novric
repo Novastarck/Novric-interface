@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NovaStark — Stark Console Mind Upgrade</title>
+  <style>
+    :root{--bg:#050507;--panel:#0b0d0f;--accent:#ff3b3b;--muted:#9b9b9b;--glass:rgba(255,255,255,0.03)}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#030304,#0b0c0e);color:#eaeaea}
+    .wrap{max-width:1000px;margin:28px auto;padding:22px;border-radius:14px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));box-shadow:0 12px 40px rgba(0,0,0,0.7)}
+    header{display:flex;align-items:center;gap:14px}
+    .logo{width:80px;height:80px;border-radius:14px;background:linear-gradient(135deg,#070708,#0f1113);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(255,59,59,0.06) inset}
+    .logo .mark{font-weight:900;color:var(--accent);font-size:30px}
+    h1{margin:0;font-size:22px}
+    p.lead{margin:4px 0 0;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 340px;gap:18px;margin-top:18px}
+    .card{background:linear-gradient(180deg,var(--panel), rgba(255,255,255,0.02));padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
+    .hud{border-radius:10px;padding:12px;background:linear-gradient(90deg, rgba(255,59,59,0.03), rgba(255,255,255,0.01));box-shadow:0 8px 30px rgba(255,59,59,0.02) inset}
+    .day{margin-bottom:12px;padding:12px;border-radius:8px;background:rgba(255,255,255,0.02)}
+    .day h3{margin:0 0 6px;color:var(--accent)}
+    .task{display:flex;align-items:center;gap:10px;padding:7px;border-radius:8px}
+    input[type=checkbox]{width:18px;height:18px}
+    .progress-wrap{height:12px;background:rgba(255,255,255,0.03);border-radius:10px;overflow:hidden}
+    .progress{height:100%;background:linear-gradient(90deg,var(--accent), #ff6b6b);width:0%}
+    textarea{width:100%;height:110px;background:transparent;border:1px dashed rgba(255,255,255,0.03);color:inherit;padding:10px;border-radius:8px;resize:vertical}
+    button{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;color:var(--accent);cursor:pointer}
+    .muted{color:var(--muted);font-size:13px}
+    footer{margin-top:14px;color:var(--muted);font-size:13px}
+    @media(max-width:900px){.grid{grid-template-columns:1fr}} 
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo"><div class="mark">NS</div></div>
+      <div>
+        <h1>NovaStark — Stark Console</h1>
+        <p class="lead">Stark Console Mode • High-contrast HUD • Checklists & mission log</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main class="card hud">
+        <div id="daysContainer"></div>
+        <footer>Tip: Use Export to backup progress. Host this HTML on GitHub Pages for a public Stark Console link.</footer>
+      </main>
+
+      <aside class="card">
+        <h3>Mission Control</h3>
+        <div style="margin-top:10px" class="muted">Progress</div>
+        <div style="margin-top:8px" class="progress-wrap"><div id="globalProgress" class="progress"></div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px"><div id="doneCount" class="muted">0 done</div><div id="totalCount" class="muted">/0</div></div>
+
+        <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.02)">
+        <h4>Mission Log</h4>
+        <textarea id="notes" placeholder="NovaStark mission notes..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px"><button id="exportBtn">Export JSON</button><button id="downloadHTML">Download HTML</button></div>
+        <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.02)">
+        <div class="muted">To publish: create a public Gist with this HTML and use the same htmlpreview link technique.</div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const blueprint=[
+      {day:'DAY 1 — System Reboot',tasks:['10 mins breathing','Study: summarize aloud','Watch a short science video and list 3 facts','Night: write 3 observations']},
+      {day:'DAY 2 — Logic Mode',tasks:['Play chess 30 mins','Study why a concept works','Spot a bias in an article','Reflect on deep thinking']},
+      {day:'DAY 3 — Memory Upgrade',tasks:['Active recall','Teach an AI','Brain app 15 mins','Review notes before bed']},
+      {day:'DAY 4 — Creative IQ',tasks:['Create something new','Summarize a tech video','List 5 uses for an object','Journal one school idea']},
+      {day:'DAY 5 — Deep Focus',tasks:['Pomodoro 25/5 x4','No phone during study','Find subject connections','Reflect at night']},
+      {day:'DAY 6 — Emotional Balance',tasks:['Name your emotions','Have 1 meaningful convo','Read about someone who failed then won','Journal lessons']},
+      {day:'DAY 7 — Integration',tasks:['Explain a topic without notes','Analyze helpful habits','Plan next week goals','Reflection']}
+    ];
+
+    const container=document.getElementById('daysContainer');
+    function render(){ container.innerHTML=''; let total=0, done=0; blueprint.forEach((d,i)=>{ const dayEl=document.createElement('div'); dayEl.className='day'; const h=document.createElement('h3'); h.textContent=d.day; dayEl.appendChild(h); d.tasks.forEach((t,j)=>{ total++; const id=`s_task_${i}_${j}`; const row=document.createElement('div'); row.className='task'; const chk=document.createElement('input'); chk.type='checkbox'; chk.id=id; if(localStorage.getItem('ns_'+id)=='true'){ chk.checked=true; done++; } chk.addEventListener('change',()=>{ localStorage.setItem('ns_'+id, chk.checked); updateProgress(); }); const label=document.createElement('label'); label.htmlFor=id; label.textContent=t; row.appendChild(chk); row.appendChild(label); dayEl.appendChild(row); }); container.appendChild(dayEl); document.getElementById('totalCount').textContent='/' + total; document.getElementById('doneCount').textContent=done + ' done'; updateProgress(); }); }
+    function updateProgress(){ const checks=document.querySelectorAll('[id^="s_task_"]'); let done=0; checks.forEach(c=>{ if(c.checked) done++; }); const pct=checks.length? Math.round((done/checks.length)*100):0; document.getElementById('globalProgress').style.width=pct+'%'; document.getElementById('doneCount').textContent=done+' done'; }
+    document.getElementById('exportBtn').addEventListener('click', ()=>{ const data={}; Object.keys(localStorage).filter(k=>k.startsWith('ns_')).forEach(k=>data[k]=localStorage.getItem(k)); const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='NovaStark_StarkConsole_Export.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); });
+    document.getElementById('downloadHTML').addEventListener('click', ()=>{ const html='<!doctype html>'+document.documentElement.outerHTML; const blob=new Blob([html],{type:'text/html'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='NovaStark_StarkConsole.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); });
+    window.addEventListener('load', ()=>{ document.getElementById('notes').value=localStorage.getItem('ns_notes')||''; render(); });
+  </script>
+</body>
+</html>
